@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>金羊開運紅包賞</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f0e2; --ink:#3a2a18; --muted:#8a765a;
+    --red:#9c2420; --red-2:#b4302a; --red-deep:#6f1714;
+    --gold:#c7a04e; --gold-2:#e8c977; --gold-deep:#a87f32;
+    --line:#e4d7bd;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; }
+  body{
+    font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    background:
+      radial-gradient(1100px 780px at 50% 26%, #c43029 0%, #9e201c 46%, #6f1411 100%),
+      #6f1411;
+    color:#f6e7c6; min-height:100%; overflow-x:hidden;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(2px 2px at 18% 24%, rgba(255,240,200,.8), transparent 60%),
+      radial-gradient(2px 2px at 82% 18%, rgba(255,240,200,.65), transparent 60%),
+      radial-gradient(1.5px 1.5px at 70% 40%, rgba(255,240,200,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 30% 46%, rgba(255,240,200,.5), transparent 60%),
+      radial-gradient(2px 2px at 60% 10%, rgba(255,240,200,.6), transparent 60%);
+    opacity:.8; }
+  .wordmark{ position:fixed; right:16px; top:15px; z-index:20; color:#ecca7e; text-align:right;
+    font-size:clamp(11px,1.5vw,14px); letter-spacing:.2em; font-weight:700; line-height:1.15;
+    text-shadow:0 1px 3px rgba(60,10,8,.6); }
+  /* 齒輪 */
+  .gear{ position:fixed; left:16px; top:16px; z-index:30; width:48px; height:48px; border-radius:50%;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold-deep)); border:1px solid var(--gold);
+    color:#5a3a0e; cursor:pointer; font-size:22px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px rgba(120,80,20,.3); transition:transform .25s; }
+  .gear:hover{ transform:rotate(45deg); }
+
+  .brand{ text-align:center; margin:30px 16px 6px; position:relative; z-index:1; }
+  .brand .date{ font-size:clamp(11px,1.5vw,14px); letter-spacing:.3em; text-indent:.3em; color:#ecca7e; opacity:.85; }
+  .brand h1{ margin:.1em 0 0; font-weight:900; font-size:clamp(32px,7vw,56px); letter-spacing:.08em;
+    background:linear-gradient(180deg,#fdf1c6 0%,#ecca7e 46%,#c7912f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 7px rgba(90,15,10,.6)); }
+  .brand h1 .spk{ -webkit-text-fill-color:#ecca7e; color:#ecca7e; font-size:.5em; vertical-align:.25em; margin:0 .35em; filter:none; }
+  .brand .sheep{ color:#ecca7e; letter-spacing:.14em; font-size:clamp(14px,2.5vw,21px); margin-top:4px; text-shadow:0 1px 4px rgba(60,10,8,.5); }
+  .brand .sheep i{ font-weight:700; }
+  .subwrap{ margin-top:13px; }
+  .brand .sub{ display:inline-block; background:linear-gradient(180deg,#f1d892 0%,#d9a846 55%,#b5832f 100%); color:#7c1512; font-weight:800;
+    padding:9px 28px; border-radius:999px; border:1px solid #f6e6ad; letter-spacing:.12em; font-size:clamp(13px,1.9vw,17px);
+    box-shadow:0 6px 16px rgba(50,10,6,.45), inset 0 1px 1px rgba(255,255,255,.55); }
+  .brand .tag{ color:#f3dca6; letter-spacing:.2em; font-size:clamp(12px,1.7vw,15px); margin-top:14px; opacity:.92; }
+
+  /* 紅包牆 */
+  .wrap{ width:100%; max-width:760px; padding:14px 16px 0; position:relative; z-index:1; }
+  .envs{ display:flex; flex-wrap:wrap; gap:clamp(10px,2.4vw,20px); justify-content:center; }
+  .env{ position:relative; width:clamp(86px,23vw,132px); aspect-ratio:3/4; cursor:pointer;
+    border-radius:12px; transition:transform .25s, box-shadow .25s, opacity .3s;
+    filter:drop-shadow(0 12px 22px rgba(35,5,4,.55)); }
+  .env:hover{ transform:translateY(-6px); }
+  .env .body{ position:absolute; inset:0; border-radius:12px; overflow:hidden;
+    background:
+      repeating-conic-gradient(from 0deg at 50% 38%, rgba(240,214,140,.2) 0deg 6deg, rgba(240,214,140,0) 6deg 12deg),
+      radial-gradient(120% 90% at 50% 15%, #9e241f, #841c18 55%, #5e120f);
+    border:1.5px solid rgba(240,214,140,.8); }
+  .env .flap{ position:absolute; left:-1px; right:-1px; top:-1px; height:46%;
+    background:linear-gradient(180deg,#8f1d19,#781714);
+    border:1.5px solid rgba(240,214,140,.8); border-bottom:none;
+    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center;
+    transition:transform .6s cubic-bezier(.2,.8,.2,1); z-index:3; }
+  .env .flap::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold-2),transparent); opacity:.5; }
+  .env .seal{ position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); z-index:5;
+    width:40%; aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,var(--gold-2),var(--gold) 55%,var(--gold-deep));
+    border:1.5px solid #8a6424; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(80,50,10,.4), inset 0 1px 2px rgba(255,255,255,.5);
+    color:#6f1714; font-weight:900; font-size:clamp(15px,3.6vw,22px); transition:transform .4s; }
+  .env .num{ position:absolute; left:0; right:0; bottom:9%; text-align:center; z-index:4;
+    color:var(--gold-2); font-weight:700; letter-spacing:.1em; font-size:clamp(12px,2.6vw,16px);
+    text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .env.dim{ opacity:.32; filter:drop-shadow(0 6px 10px rgba(110,23,20,.18)) grayscale(.2); }
+  .env.dim:hover{ transform:none; }
+  .env.shake{ animation:shake .5s ease; }
+  @keyframes shake{ 0%,100%{transform:translateY(0) rotate(0)} 20%{transform:translateY(-8px) rotate(-3deg)}
+    40%{transform:translateY(-4px) rotate(3deg)} 60%{transform:translateY(-8px) rotate(-2deg)} 80%{transform:translateY(-3px) rotate(2deg)} }
+  .env.open{ transform:translateY(-6px) scale(1.04); }
+  .env.open .flap{ transform:rotateX(172deg); }
+  .env.open .seal{ transform:translate(-50%,-50%) scale(.7); opacity:.65; }
+  .env.picked{ filter:drop-shadow(0 14px 26px rgba(200,140,40,.55)); }
+
+  /* 控制 */
+  .controls{ text-align:center; margin:26px 16px 10px; position:relative; z-index:1; }
+  .hint{ color:#f3dca6; font-size:clamp(12px,1.7vw,15px); letter-spacing:.08em; margin:0 0 14px; }
+  .go{ border:none; cursor:pointer; font-family:inherit; font-weight:900; letter-spacing:.3em; text-indent:.3em;
+    color:#6f1714; font-size:clamp(17px,2.6vw,22px); padding:15px 40px; border-radius:999px;
+    background:linear-gradient(180deg,#fff4cf 0%,#f6d87e 44%,#e6ba50 100%); border:1px solid #f8ebb6;
+    box-shadow:0 10px 26px rgba(190,140,40,.5), 0 0 18px rgba(246,216,126,.45), inset 0 1px 2px rgba(255,255,255,.75);
+    transition:transform .15s, filter .2s, box-shadow .2s; }
+  .go:hover{ filter:brightness(1.07); box-shadow:0 12px 30px rgba(200,150,45,.55), 0 0 26px rgba(248,225,150,.6), inset 0 1px 2px rgba(255,255,255,.8); }
+  .go:active{ transform:scale(.97); }
+  .go[disabled]{ opacity:.45; cursor:default; box-shadow:none; }
+
+  /* 揭曉 */
+  .reveal{ position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:20px;
+    background:radial-gradient(900px 600px at 50% 40%, rgba(110,23,20,.42), rgba(60,20,12,.6)); backdrop-filter:blur(3px); }
+  .reveal.show{ display:flex; }
+  .ticket{ width:min(420px,94vw); border-radius:20px; padding:30px 26px 26px; text-align:center;
+    background:linear-gradient(180deg,#a3231f,#7c1a16); border:2px solid var(--gold);
+    box-shadow:0 30px 70px rgba(50,15,10,.55), inset 0 0 0 6px rgba(232,201,119,.14);
+    transform:scale(.6); opacity:0; transition:transform .5s cubic-bezier(.2,.9,.25,1.2), opacity .4s; }
+  .reveal.show .ticket{ transform:scale(1); opacity:1; }
+  .ticket .cong{ color:var(--gold-2); letter-spacing:.3em; text-indent:.3em; font-size:14px; }
+  .ticket .prize{ color:#fff; font-weight:900; font-size:clamp(26px,6vw,40px); margin:10px 0 4px; line-height:1.3;
+    text-shadow:0 2px 10px rgba(232,201,119,.5); }
+  .ticket .bless{ color:var(--gold-2); font-size:14px; letter-spacing:.16em; margin-top:8px; opacity:.9; }
+  .ticket .picon{ width:92px; height:92px; margin:2px auto 12px; border-radius:50%;
+    background:radial-gradient(circle at 50% 45%, rgba(255,240,205,.16), rgba(232,201,119,.06));
+    border:2px solid rgba(232,201,119,.65); display:flex; align-items:center; justify-content:center;
+    font-size:48px; line-height:1; box-shadow:inset 0 1px 6px rgba(0,0,0,.2); }
+  .ticket .again{ margin-top:20px; border:none; cursor:pointer; font-family:inherit; font-weight:800;
+    color:#6f1714; font-size:16px; padding:12px 30px; border-radius:999px; letter-spacing:.16em;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold-deep)); }
+
+  #confetti{ position:fixed; inset:0; z-index:45; pointer-events:none; }
+
+  /* ===== 後台 ===== */
+  .mask{ position:fixed; inset:0; z-index:50; background:rgba(60,25,12,.5); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; padding:16px; }
+  .mask.open{ display:flex; }
+  .panel{ width:min(500px,96vw); max-height:92vh; overflow:auto; border-radius:18px; padding:22px;
+    background:linear-gradient(180deg,#fffdf8,#f7efe0); border:1px solid var(--line);
+    box-shadow:0 30px 70px rgba(80,40,10,.3); }
+  .panel h2{ margin:0 0 4px; font-size:19px; color:var(--red); letter-spacing:.06em; }
+  .panel .hint2{ margin:0 0 14px; font-size:12px; color:var(--muted); line-height:1.6; }
+  .prize-card{ border:1px solid var(--line); border-radius:11px; padding:10px 11px; margin-bottom:9px; background:#fff; }
+  .pc-top{ display:flex; gap:8px; align-items:center; }
+  .pc-top input.icon-in{ width:46px; flex:none; padding:10px 4px; border-radius:9px; border:1px solid var(--line); background:#fff; font-size:20px; text-align:center; font-family:inherit; }
+  .pc-top input.name{ flex:1; padding:10px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:15px; font-family:inherit; }
+  .pc-top .del{ width:34px; height:38px; flex:none; border-radius:9px; border:1px solid rgba(156,36,32,.4); background:transparent; color:var(--red); cursor:pointer; font-size:16px; }
+  .pc-nums{ display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap; }
+  .pc-nums label{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .pc-nums input{ width:58px; padding:7px 8px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:14px; text-align:right; font-variant-numeric:tabular-nums; font-family:inherit; }
+  .pc-stat{ margin-left:auto; font-size:12px; color:var(--gold-deep); font-variant-numeric:tabular-nums; }
+  .add-btn{ width:100%; margin-top:6px; padding:11px; border-radius:11px; border:1px dashed var(--gold);
+    background:rgba(203,162,78,.08); color:var(--gold-deep); font-weight:700; cursor:pointer; font-size:14px; font-family:inherit; }
+  .warn{ color:var(--red); font-size:12px; margin-top:10px; min-height:1em; }
+  .field{ display:flex; align-items:center; justify-content:space-between; padding:9px 2px; border-bottom:1px solid var(--line); }
+  .field:last-of-type{ border-bottom:none; }
+  .field label{ font-size:14px; color:var(--ink); }
+  .switch input{ width:44px; height:24px; appearance:none; -webkit-appearance:none; border-radius:999px; background:#dccfb6; position:relative; cursor:pointer; transition:.2s; }
+  .switch input:checked{ background:var(--gold-deep); }
+  .switch input::after{ content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; }
+  .switch input:checked::after{ left:22px; }
+  .sec-title{ margin:16px 0 4px; font-size:13px; color:var(--muted); }
+  .count-row input[type=range]{ width:150px; }
+  .count-row b{ color:var(--red); font-size:16px; min-width:1.5em; display:inline-block; text-align:right; }
+  .back-pass{ width:120px; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:14px; text-align:right; font-family:inherit; }
+  .panel-actions{ display:flex; gap:10px; margin-top:18px; }
+  .btn{ flex:1; padding:12px; border-radius:11px; cursor:pointer; font-size:14px; font-weight:700; border:1px solid var(--line); font-family:inherit; }
+  .btn.ghost{ background:transparent; color:var(--muted); }
+  .btn.primary{ background:linear-gradient(180deg,var(--gold-2),var(--gold-deep)); color:#5a3a0e; border:none; }
+  /* 密碼視窗 */
+  .pass-panel{ width:min(340px,92vw); text-align:center; }
+  .pass-row{ display:flex; gap:8px; align-items:center; margin:16px 0 4px; }
+  .pass-row input{ flex:1; padding:13px 14px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:20px; letter-spacing:.35em; text-align:center; font-family:inherit; }
+  .pass-eye{ width:48px; height:48px; flex:none; border-radius:11px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:20px; }
+  .foot{ margin:30px 16px 24px; color:rgba(243,220,166,.72); font-size:11px; letter-spacing:.18em; text-align:center; position:relative; z-index:1; }
+</style>
+</head>
+<body>
+<div class="gear" id="gear" title="設定">⚙</div>
+<div class="wordmark">MILAN<br>STATION</div>
+
+<div class="brand">
+  <div class="date">2027.01.13 — 02.14</div>
+  <h1><span class="spk">✦</span>金羊開運紅包賞<span class="spk">✦</span></h1>
+  <div class="sheep">— ✦ — <i>Sheeping Milan!</i> — ✦ —</div>
+  <div class="subwrap"><span class="sub">消費不限金額・筆筆抽紅包</span></div>
+  <div class="tag">新春買包・就來米蘭站</div>
+</div>
+
+<div class="wrap"><div class="envs" id="envs"></div></div>
+
+<div class="controls">
+  <p class="hint" id="hint">點一個紅包，或按「一鍵開運」隨機開一個</p>
+  <button class="go" id="goBtn">🧧 一鍵開運</button>
+</div>
+
+<div class="foot">- 米蘭站保有活動調整及修改權利 -</div>
+
+<!-- 揭曉 -->
+<div class="reveal" id="reveal">
+  <div class="ticket">
+    <div class="picon" id="prizeIcon">🧧</div>
+    <div class="cong">恭 喜 開 出</div>
+    <div class="prize" id="prizeText">—</div>
+    <div class="bless" id="blessText">金羊納福・新春大吉</div>
+    <button class="again" id="againBtn">再抽一次</button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<!-- 密碼 -->
+<div class="mask" id="passMask">
+  <div class="panel pass-panel">
+    <h2>後台密碼</h2>
+    <p class="hint2" style="margin:4px 0 0;">請輸入通關碼進入設定</p>
+    <div class="pass-row">
+      <input type="password" id="passInput" inputmode="numeric" placeholder="＊＊＊＊" autocomplete="off">
+      <button class="pass-eye" id="passEye" type="button" title="顯示／隱藏">🙈</button>
+    </div>
+    <div class="warn" id="passErr" style="text-align:center;"></div>
+    <div class="panel-actions">
+      <button class="btn ghost" id="passCancel">取消</button>
+      <button class="btn primary" id="passOk">進入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 後台 -->
+<div class="mask" id="mask">
+  <div class="panel">
+    <h2>後台設定</h2>
+    <p class="hint2">客人看不到這頁。每個紅包看起來一樣，實際中獎由「機率」權重決定；份數抽完即售罄（不再中）。</p>
+    <div id="prizeRows"></div>
+    <button class="add-btn" id="addPrize">＋ 新增獎項</button>
+    <button class="add-btn" id="resetStock" style="margin-top:8px; border-style:solid; border-color:var(--red); color:var(--red); background:rgba(156,36,32,.07);">↺ 重設庫存（所有份數歸零重算）</button>
+    <button class="add-btn" id="restoreDefault" style="margin-top:8px; border-style:solid; border-color:var(--gold-deep); color:var(--gold-deep); background:rgba(203,162,78,.1);">⭐ 還原成官方預設</button>
+    <div class="warn" id="warn"></div>
+
+    <div class="sec-title">紅包數量（畫面上顯示幾個）</div>
+    <div class="field count-row" style="border:none;">
+      <label for="countRange">紅包數量</label>
+      <span><input type="range" id="countRange" min="3" max="12" step="1"> <b id="countVal">6</b> 個</span>
+    </div>
+
+    <div class="sec-title">音效</div>
+    <div class="field" style="border:none;">
+      <label for="soundOn">開獎音效</label>
+      <span class="switch"><input type="checkbox" id="soundOn"></span>
+    </div>
+
+    <div class="sec-title">後台密碼</div>
+    <div class="field" style="border:none;">
+      <label for="backPass">進入設定的通關碼</label>
+      <input type="text" id="backPass" class="back-pass" autocomplete="off">
+    </div>
+
+    <div class="panel-actions">
+      <button class="btn ghost" id="closePanel">關閉</button>
+      <button class="btn primary" id="savePanel">儲存並回到抽獎</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var $=function(id){ return document.getElementById(id); };
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  var DEFAULT = {
+    pass:"1688",
+    count:8,
+    sound:{ on:true },
+    blessings:["金羊納福・新春大吉","財源廣進・萬事如意","新春開運・好事發生","喜氣洋洋・包你好運"],
+    prizes:[
+      { name:"行李箱",        icon:"🧳", weight:3,  qty:2  },
+      { name:"精品絲巾與配件", icon:"🎀", weight:12, qty:10 },
+      { name:"香氛蠟燭",      icon:"🕯️", weight:25, qty:30 },
+      { name:"開春購物金",    icon:"🧧", weight:60, qty:0  }
+    ]
+  };
+  var KEY="milan_red_envelope_v1";
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY));
+    return (s && Array.isArray(s.prizes) && s.prizes.length) ? Object.assign(clone(DEFAULT), s) : clone(DEFAULT);
+  }catch(e){ return clone(DEFAULT); } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
+  var cfg=load();
+
+  // ===== 權重抽選 + 庫存 =====
+  function inStock(p){ return !(p.qty>0) ? true : (p.won||0) < p.qty; }
+  function effWeight(p){ return (p.weight>0 && inStock(p)) ? p.weight : 0; }
+  function pickWeighted(){
+    var total=cfg.prizes.reduce(function(a,p){ return a+effWeight(p); },0);
+    if(total<=0) return Math.floor(Math.random()*cfg.prizes.length);
+    var r=Math.random()*total, acc=0;
+    for(var i=0;i<cfg.prizes.length;i++){ acc+=effWeight(cfg.prizes[i]); if(r<acc) return i; }
+    return cfg.prizes.length-1;
+  }
+
+  // ===== 音效（Web Audio 合成）=====
+  var AC=null, master=null;
+  function audioUnlock(){ if(!cfg.sound.on) return;
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C();
+      master=AC.createGain(); master.gain.value=0.5; master.connect(AC.destination); }
+    if(AC.state==="suspended") AC.resume(); }
+  function note(f,st,d,pk,type){ var o=AC.createOscillator(),g=AC.createGain(); o.type=type||"sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(pk,st+0.02); g.gain.exponentialRampToValueAtTime(0.0001,st+d);
+    o.connect(g).connect(master); o.start(st); o.stop(st+d+0.03); }
+  function playTap(){ if(!AC||!cfg.sound.on) return; var t=AC.currentTime; note(880,t,0.09,0.08,"triangle"); }
+  function playReveal(){ if(!cfg.sound.on) return; audioUnlock(); if(!AC) return;
+    var t=AC.currentTime, up=[523,659,784,1047,1319];
+    up.forEach(function(f,i){ note(f,t+i*0.09,0.5,0.14,"triangle"); note(f*2.01,t+i*0.09,0.3,0.03,"sine"); });
+    // 金幣灑落的細碎亮音
+    for(var k=0;k<14;k++){ var st=t+0.45+Math.random()*0.7; note(1600+Math.random()*900,st,0.18,0.05,"sine"); }
+    note(1047,t+0.55,0.9,0.12,"triangle"); note(1568,t+0.55,0.9,0.05,"sine"); }
+
+  // ===== 紅包牆 =====
+  var drawing=false, opened=false;
+  function renderEnvs(){
+    var n=Math.max(3,Math.min(12,cfg.count||6)), s="";
+    for(var i=0;i<n;i++){
+      s += '<div class="env" data-i="'+i+'"><div class="body"></div>'
+         + '<div class="flap"></div><div class="seal">福</div>'
+         + '<div class="num">'+(i+1)+'</div></div>';
+    }
+    $("envs").innerHTML=s;
+    $("envs").querySelectorAll(".env").forEach(function(el){
+      el.addEventListener("click", function(){ draw(el); });
+    });
+  }
+  function draw(el){
+    if(drawing || opened) return;
+    audioUnlock(); playTap();
+    var all=Array.prototype.slice.call($("envs").querySelectorAll(".env"));
+    if(!el) el=all[Math.floor(Math.random()*all.length)];
+    drawing=true; $("goBtn").disabled=true;
+    all.forEach(function(x){ if(x!==el) x.classList.add("dim"); });
+    el.classList.add("picked","shake");
+    var win=pickWeighted(); var p=cfg.prizes[win];
+    if(p && p.qty>0){ p.won=(p.won||0)+1; save(); }
+    setTimeout(function(){
+      el.classList.remove("shake"); el.classList.add("open");
+      setTimeout(function(){ showReveal(p); }, 420);
+    }, 560);
+  }
+  function showReveal(p){
+    var name=p?p.name:"";
+    $("prizeIcon").textContent=(p&&p.icon)?p.icon:"🧧";
+    $("prizeText").textContent=name || "—";
+    var bl=cfg.blessings&&cfg.blessings.length?cfg.blessings[Math.floor(Math.random()*cfg.blessings.length)]:"";
+    $("blessText").textContent=bl;
+    $("reveal").classList.add("show");
+    opened=true; drawing=false;
+    burst(); playReveal();
+  }
+  function resetRound(){
+    opened=false; drawing=false; $("goBtn").disabled=false;
+    $("reveal").classList.remove("show");
+    renderEnvs();
+  }
+
+  // ===== 金幣彩帶 =====
+  var cv=$("confetti"), ctx=cv.getContext("2d"), parts=[], raf=null;
+  function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+  function burst(){
+    resize();
+    var golds=["#e8c977","#c7a04e","#f3e2a6","#a87f32","#fff3cf"];
+    for(var i=0;i<140;i++){ parts.push({ x:innerWidth/2+(Math.random()-.5)*200, y:innerHeight*0.42,
+      vx:(Math.random()-.5)*12, vy:-(Math.random()*12+5), g:0.32+Math.random()*0.12, s:5+Math.random()*7,
+      rot:Math.random()*6.28, vr:(Math.random()-.5)*0.4, c:golds[(Math.random()*golds.length)|0], life:130 }); }
+    if(!raf) raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(var i=parts.length-1;i>=0;i--){ var p=parts[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.rot+=p.vr; p.life--;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=Math.max(p.life/60,0);
+      ctx.fillStyle=p.c; ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*0.78,0,0,6.28); ctx.fill();
+      ctx.globalAlpha*=0.5; ctx.fillStyle="#fff7e0"; ctx.beginPath(); ctx.ellipse(-p.s*0.25,-p.s*0.25,p.s*0.3,p.s*0.22,0,0,6.28); ctx.fill();
+      ctx.restore();
+      if(p.y>cv.height+40||p.life<=0) parts.splice(i,1); }
+    if(parts.length) raf=requestAnimationFrame(tick); else { ctx.clearRect(0,0,cv.width,cv.height); raf=null; }
+  }
+
+  // ===== 後台 =====
+  function renderPanel(){
+    $("backPass").value=(cfg.pass==null?"":cfg.pass);
+    $("soundOn").checked=!!cfg.sound.on;
+    $("countRange").value=cfg.count; $("countVal").textContent=cfg.count;
+    var rows="";
+    cfg.prizes.forEach(function(p,i){
+      rows += '<div class="prize-card"><div class="pc-top">'
+        + '<input type="text" class="icon-in" data-i="'+i+'" data-k="icon" value="'+escapeHtml(p.icon||"")+'" maxlength="4" placeholder="🎁" title="emoji">'
+        + '<input type="text" class="name" data-i="'+i+'" data-k="name" value="'+escapeHtml(p.name)+'" placeholder="獎項名稱">'
+        + '<button class="del" data-del="'+i+'">✕</button></div>'
+        + '<div class="pc-nums">'
+        +   '<label>機率 <input type="number" min="0" step="1" data-i="'+i+'" data-k="weight" value="'+p.weight+'"></label>'
+        +   '<label>份數 <input type="number" min="0" step="1" data-i="'+i+'" data-k="qty" value="'+(p.qty||0)+'"></label>'
+        +   '<span class="pc-stat" data-stat="'+i+'">—</span>'
+        + '</div></div>';
+    });
+    $("prizeRows").innerHTML=rows; bindRows(); refreshStat();
+  }
+  function bindRows(){
+    $("prizeRows").querySelectorAll("input").forEach(function(inp){
+      inp.addEventListener("input", function(){ var p=cfg.prizes[inp.dataset.i]; if(!p) return;
+        var k=inp.dataset.k; if(k==="name"||k==="icon") p[k]=inp.value; else p[k]=Math.max(0,Number(inp.value)||0); refreshStat(); });
+    });
+    $("prizeRows").querySelectorAll(".del").forEach(function(btn){
+      btn.addEventListener("click", function(){ if(cfg.prizes.length<=2){ $("warn").textContent="至少保留 2 個獎項。"; return; }
+        cfg.prizes.splice(Number(btn.dataset.del),1); renderPanel(); });
+    });
+  }
+  function refreshStat(){
+    var total=cfg.prizes.reduce(function(a,p){ return a+effWeight(p); },0);
+    cfg.prizes.forEach(function(p,i){
+      var el=document.querySelector('[data-stat="'+i+'"]'); if(!el) return;
+      var pct=total>0 ? (effWeight(p)/total*100).toFixed(1)+"%" : "0%";
+      var used=p.won||0, sold=p.qty>0 && used>=p.qty, stock;
+      if(!(p.qty>0)) stock="不限"; else stock=sold?"售罄":("剩 "+(p.qty-used)+"/"+p.qty);
+      el.innerHTML='實際 '+pct+' ・ <b'+(sold?' style="color:#9c2420"':'')+'>'+stock+'</b>';
+    });
+    $("warn").textContent = total<=0 ? "⚠ 目前沒有可中獎的獎項（都售罄或機率 0）。建議保留一個「不限份數」的獎項。" : "";
+  }
+  function openPanel(){ renderPanel(); $("mask").classList.add("open"); }
+  function closePanel(){ $("mask").classList.remove("open"); }
+  function savePanel(){ cfg.prizes=cfg.prizes.filter(function(p){ return (p.name||"").trim()!==""; });
+    if(cfg.prizes.length<2) cfg.prizes=clone(DEFAULT).prizes; save(); closePanel(); resetRound(); }
+
+  // ===== 密碼鎖 =====
+  var unlocked=false;
+  function tryGear(){ if(unlocked){ openPanel(); return; }
+    $("passInput").value=""; $("passInput").type="password"; $("passEye").textContent="🙈"; $("passErr").textContent="";
+    $("passMask").classList.add("open"); setTimeout(function(){ $("passInput").focus(); },60); }
+  function closePass(){ $("passMask").classList.remove("open"); }
+  function submitPass(){ if($("passInput").value===String(cfg.pass==null?"":cfg.pass)){ unlocked=true; closePass(); openPanel(); }
+    else { $("passErr").textContent="通關碼錯誤"; $("passInput").value=""; $("passInput").focus(); } }
+
+  // ===== 綁定 =====
+  $("goBtn").addEventListener("click", function(){ draw(null); });
+  $("againBtn").addEventListener("click", resetRound);
+  $("gear").addEventListener("click", tryGear);
+  $("passOk").addEventListener("click", submitPass);
+  $("passCancel").addEventListener("click", closePass);
+  $("passInput").addEventListener("keydown", function(e){ if(e.key==="Enter") submitPass(); });
+  $("passEye").addEventListener("click", function(){ var i=$("passInput"); var hide=i.type==="password"; i.type=hide?"text":"password"; this.textContent=hide?"👁":"🙈"; i.focus(); });
+  $("passMask").addEventListener("click", function(e){ if(e.target===this) closePass(); });
+  $("mask").addEventListener("click", function(e){ if(e.target===this) closePanel(); });
+  $("closePanel").addEventListener("click", closePanel);
+  $("savePanel").addEventListener("click", savePanel);
+  $("soundOn").addEventListener("change", function(){ cfg.sound.on=this.checked; if(cfg.sound.on) audioUnlock(); save(); });
+  $("backPass").addEventListener("input", function(){ cfg.pass=this.value; save(); });
+  $("countRange").addEventListener("input", function(){ cfg.count=Number(this.value); $("countVal").textContent=cfg.count; save(); renderEnvs(); });
+  $("addPrize").addEventListener("click", function(){ cfg.prizes.push({ name:"新獎項", weight:10, qty:0 }); renderPanel();
+    var r=$("prizeRows"); r.scrollTop=r.scrollHeight; });
+  $("resetStock").addEventListener("click", function(){ cfg.prizes.forEach(function(p){ p.won=0; }); save(); renderPanel();
+    $("warn").textContent="✓ 已重設庫存，所有份數回到全新。"; });
+  $("restoreDefault").addEventListener("click", function(){
+    if(!confirm("要把獎項、機率、份數、紅包數量、音效\n全部還原成官方預設嗎？\n（會覆蓋目前設定，無法復原）")) return;
+    var d=clone(DEFAULT); cfg.prizes=d.prizes; cfg.sound=d.sound; cfg.count=d.count; cfg.blessings=d.blessings;
+    cfg.prizes.forEach(function(p){ p.won=0; }); save(); renderEnvs(); renderPanel();
+    $("warn").textContent="✓ 已還原成官方預設。"; });
+  window.addEventListener("resize", resize);
+
+  // ===== 啟動 =====
+  renderEnvs();
+</script>
+</body>
+</html>
