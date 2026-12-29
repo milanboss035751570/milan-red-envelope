@@ -57,8 +57,16 @@
   .brand .tag{ color:#f3dca6; letter-spacing:.2em; font-size:clamp(12px,1.7vw,15px); margin-top:14px; opacity:.92; }
 
   /* 紅包牆 */
-  .wrap{ width:100%; max-width:760px; padding:14px 16px 0; position:relative; z-index:1; }
+  .wrap{ width:100%; max-width:860px; padding:14px 16px 0; position:relative; z-index:1; }
   .envs{ display:flex; flex-wrap:wrap; gap:clamp(10px,2.4vw,20px); justify-content:center; }
+  /* 數量多時：縮小＋精簡，維持清爽 */
+  .envs.med{ gap:clamp(8px,1.8vw,14px); }
+  .envs.med .env{ width:clamp(60px,14vw,90px); }
+  .envs.dense{ gap:clamp(6px,1.3vw,11px); }
+  .envs.dense .env{ width:clamp(44px,10.5vw,66px); filter:drop-shadow(0 5px 10px rgba(35,5,4,.5)); }
+  .envs.dense .env .body{ background:radial-gradient(120% 95% at 50% 18%, #9e241f, #841c18 58%, #5e120f); }  /* 去放射線 */
+  .envs.dense .env .seal{ width:44%; font-size:clamp(9px,2.3vw,13px); border-width:1px; }
+  .envs.dense .env .num{ font-size:clamp(8px,1.9vw,11px); bottom:7%; }
   .env{ position:relative; width:clamp(86px,23vw,132px); aspect-ratio:3/4; cursor:pointer;
     border-radius:12px; transition:transform .25s, box-shadow .25s, opacity .3s;
     filter:drop-shadow(0 12px 22px rgba(35,5,4,.55)); }
@@ -237,7 +245,7 @@
     <div class="sec-title">紅包數量（畫面上顯示幾個）</div>
     <div class="field count-row" style="border:none;">
       <label for="countRange">紅包數量</label>
-      <span><input type="range" id="countRange" min="3" max="12" step="1"> <b id="countVal">6</b> 個</span>
+      <span><input type="range" id="countRange" min="3" max="48" step="1"> <b id="countVal">8</b> 個</span>
     </div>
 
     <div class="sec-title">音效</div>
@@ -265,7 +273,7 @@
 
   var DEFAULT = {
     pass:"1688",
-    count:8,
+    count:48,
     sound:{ on:true },
     blessings:["金羊納福・新春大吉","財源廣進・萬事如意","新春開運・好事發生","喜氣洋洋・包你好運"],
     prizes:[
@@ -314,12 +322,13 @@
   // ===== 紅包牆 =====
   var drawing=false, opened=false;
   function renderEnvs(){
-    var n=Math.max(3,Math.min(12,cfg.count||6)), s="";
+    var n=Math.max(3,Math.min(48,cfg.count||6)), s="";
     for(var i=0;i<n;i++){
       s += '<div class="env" data-i="'+i+'"><div class="body"></div>'
          + '<div class="flap"></div><div class="seal">福</div>'
          + '<div class="num">'+(i+1)+'</div></div>';
     }
+    $("envs").className = "envs" + (n>24 ? " dense" : n>12 ? " med" : "");
     $("envs").innerHTML=s;
     $("envs").querySelectorAll(".env").forEach(function(el){
       el.addEventListener("click", function(){ draw(el); });
