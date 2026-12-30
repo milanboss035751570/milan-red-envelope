@@ -559,8 +559,8 @@
   $("restoreDefault").addEventListener("click", function(){
     if(!confirm("要把獎項、機率、份數、紅包數量、音效\n全部還原成官方預設嗎？\n（會覆蓋目前設定，無法復原）")) return;
     var d=clone(DEFAULT); cfg.prizes=d.prizes; cfg.sound=d.sound; cfg.count=d.count; cfg.blessings=d.blessings;
-    cfg.prizes.forEach(function(p){ p.won=0; }); save(); renderEnvs(); renderPanel();
-    $("warn").textContent="✓ 已還原成官方預設。"; });
+    cfg.prizes.forEach(function(p){ p.won=0; }); resetStockCloud(); save(); renderEnvs(); renderPanel();
+    $("warn").textContent="✓ 已還原成官方預設。"+(SYNC.enabled?"（已同步到房間 "+SYNC.room+"）":""); });
   window.addEventListener("resize", resize);
 
   // ===== 啟動 =====
