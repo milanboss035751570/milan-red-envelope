@@ -126,6 +126,8 @@
   .ticket .cong{ color:var(--gold-2); letter-spacing:.3em; text-indent:.3em; font-size:14px; }
   .ticket .prize{ color:#fff; font-weight:900; font-size:clamp(26px,6vw,40px); margin:10px 0 4px; line-height:1.3;
     text-shadow:0 2px 10px rgba(232,201,119,.5); }
+  .ticket .pval{ color:#fff; opacity:.82; font-size:clamp(13px,2.4vw,16px); letter-spacing:.06em; margin:2px 0 0; min-height:0; }
+  .ticket .pval:empty{ display:none; }
   .ticket .bless{ color:var(--gold-2); font-size:14px; letter-spacing:.16em; margin-top:8px; opacity:.9; }
   .ticket .picon{ width:92px; height:92px; margin:2px auto 12px; border-radius:50%;
     background:radial-gradient(circle at 50% 45%, rgba(255,240,205,.16), rgba(232,201,119,.06));
@@ -150,6 +152,7 @@
   .pc-top{ display:flex; gap:8px; align-items:center; }
   .pc-top input.icon-in{ width:46px; flex:none; padding:10px 4px; border-radius:9px; border:1px solid var(--line); background:#fff; font-size:20px; text-align:center; font-family:inherit; }
   .pc-top input.name{ flex:1; padding:10px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:15px; font-family:inherit; }
+  .val-in{ width:100%; margin-top:7px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:13px; font-family:inherit; }
   .pc-top .del{ width:34px; height:38px; flex:none; border-radius:9px; border:1px solid rgba(156,36,32,.4); background:transparent; color:var(--red); cursor:pointer; font-size:16px; }
   .pc-nums{ display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap; }
   .pc-nums label{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; }
@@ -208,6 +211,7 @@
     <div class="picon" id="prizeIcon">🧧</div>
     <div class="cong">恭 喜 開 出</div>
     <div class="prize" id="prizeText">—</div>
+    <div class="pval" id="prizeValue"></div>
     <div class="bless" id="blessText">金羊納福・新春大吉</div>
     <button class="again" id="againBtn">再抽一次</button>
   </div>
@@ -277,14 +281,14 @@
     sound:{ on:true },
     blessings:["金羊納福・新春大吉","財源廣進・萬事如意","新春開運・好事發生","喜氣洋洋・包你好運"],
     prizes:[
-      { name:"百夫長行李箱",  icon:"🧳", weight:2,  qty:0 },
-      { name:"BYREDO 香氛",   icon:"🧴", weight:15, qty:0 },
-      { name:"DIPTYQUE 香氛", icon:"🕯️", weight:15, qty:0 },
-      { name:"精品養護組",    icon:"🧰", weight:50, qty:0 },
-      { name:"現折 $500",     icon:"💰", weight:6,  qty:0 },
-      { name:"現折 $800",     icon:"💰", weight:5,  qty:0 },
-      { name:"現折 $1200",    icon:"💰", weight:4,  qty:0 },
-      { name:"現折 $2000",    icon:"💰", weight:3,  qty:0 }
+      { name:"百夫長行李箱",  icon:"🧳", value:"市價 $9,800",          weight:2,  qty:0 },
+      { name:"BYREDO 香氛",   icon:"🧴", value:"市價 $2,300~$2,950",   weight:15, qty:0 },
+      { name:"DIPTYQUE 香氛", icon:"🕯️", value:"市價 $980~$4,100",    weight:15, qty:0 },
+      { name:"精品養護組",    icon:"🧰", value:"市價 $1,500",          weight:50, qty:0 },
+      { name:"現折 $500",     icon:"💰", value:"",                     weight:6,  qty:0 },
+      { name:"現折 $800",     icon:"💰", value:"",                     weight:5,  qty:0 },
+      { name:"現折 $1200",    icon:"💰", value:"",                     weight:4,  qty:0 },
+      { name:"現折 $2000",    icon:"💰", value:"",                     weight:3,  qty:0 }
     ]
   };
   var KEY="milan_red_envelope_v1";
@@ -357,6 +361,7 @@
     var name=p?p.name:"";
     $("prizeIcon").textContent=(p&&p.icon)?p.icon:"🧧";
     $("prizeText").textContent=name || "—";
+    $("prizeValue").textContent=(p&&p.value)?p.value:"";
     var bl=cfg.blessings&&cfg.blessings.length?cfg.blessings[Math.floor(Math.random()*cfg.blessings.length)]:"";
     $("blessText").textContent=bl;
     $("reveal").classList.add("show");
@@ -403,6 +408,7 @@
         + '<input type="text" class="icon-in" data-i="'+i+'" data-k="icon" value="'+escapeHtml(p.icon||"")+'" maxlength="4" placeholder="🎁" title="emoji">'
         + '<input type="text" class="name" data-i="'+i+'" data-k="name" value="'+escapeHtml(p.name)+'" placeholder="獎項名稱">'
         + '<button class="del" data-del="'+i+'">✕</button></div>'
+        + '<input type="text" class="val-in" data-i="'+i+'" data-k="value" value="'+escapeHtml(p.value||"")+'" placeholder="市值（選填，例：市價 $2,300~$2,950）">'
         + '<div class="pc-nums">'
         +   '<label>機率 <input type="number" min="0" step="1" data-i="'+i+'" data-k="weight" value="'+p.weight+'"></label>'
         +   '<label>份數 <input type="number" min="0" step="1" data-i="'+i+'" data-k="qty" value="'+(p.qty||0)+'"></label>'
@@ -414,7 +420,7 @@
   function bindRows(){
     $("prizeRows").querySelectorAll("input").forEach(function(inp){
       inp.addEventListener("input", function(){ var p=cfg.prizes[inp.dataset.i]; if(!p) return;
-        var k=inp.dataset.k; if(k==="name"||k==="icon") p[k]=inp.value; else p[k]=Math.max(0,Number(inp.value)||0); refreshStat(); });
+        var k=inp.dataset.k; if(k==="name"||k==="icon"||k==="value") p[k]=inp.value; else p[k]=Math.max(0,Number(inp.value)||0); refreshStat(); });
     });
     $("prizeRows").querySelectorAll(".del").forEach(function(btn){
       btn.addEventListener("click", function(){ if(cfg.prizes.length<=2){ $("warn").textContent="至少保留 2 個獎項。"; return; }
