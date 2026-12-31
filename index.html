@@ -299,16 +299,30 @@
     sound:{ on:true },
     blessings:["金羊納福・新春大吉","財源廣進・萬事如意","新春開運・好事發生","喜氣洋洋・包你好運"],
     prizes:[
-      { name:"CENTURION 百夫長行李箱", icon:"🧳", value:"市值 NT$9,800",        weight:2,  qty:0 },
-      { name:"BYREDO 香氛",   icon:"🧴", value:"市值 NT$2,300~$2,950", weight:15, qty:0 },
-      { name:"DIPTYQUE 香氛", icon:"🕯️", value:"市值 NT$980~$4,100",  weight:15, qty:0 },
+      { name:"CENTURION 百夫長行李箱", icon:"🧳", value:"市值 NT$9,800",        weight:5,  qty:0 },
+      { name:"BYREDO 香氛",   icon:"🧴", value:"市值 NT$2,300~$2,950", weight:7,  qty:0 },
+      { name:"DIPTYQUE 香氛", icon:"🕯️", value:"市值 NT$980~$4,100",  weight:23, qty:0 },
       { name:"精品養護組",    icon:"🧰", value:"市值 NT$1,500",        weight:50, qty:0 },
-      { name:"現金折價 $500",   icon:"💰", value:"",                   weight:6,  qty:0 },
-      { name:"現金折價 $800",   icon:"💰", value:"",                   weight:5,  qty:0 },
-      { name:"現金折價 $1,200", icon:"💰", value:"",                   weight:4,  qty:0 },
+      { name:"現金折價 $500",   icon:"💰", value:"",                   weight:5,  qty:0 },
+      { name:"現金折價 $800",   icon:"💰", value:"",                   weight:4,  qty:0 },
+      { name:"現金折價 $1,200", icon:"💰", value:"",                   weight:5,  qty:0 },
       { name:"現金折價 $2,000", icon:"💰", value:"",                   weight:3,  qty:0 }
     ]
   };
+  // 各分店大類設定（機率 w＝權重；份數 q＝送出上限，0＝不限）。開該店連結或按還原時自動套用。
+  var STORE_PRESETS = {
+    "redenv-C": {  // 中友總店
+      "CENTURION 百夫長行李箱":{w:5,q:5}, "BYREDO 香氛":{w:7,q:7}, "DIPTYQUE 香氛":{w:23,q:22}, "精品養護組":{w:50,q:100},
+      "現金折價 $500":{w:5,q:5}, "現金折價 $800":{w:4,q:3}, "現金折價 $1,200":{w:5,q:5}, "現金折價 $2,000":{w:1,q:1} },
+    "redenv-T": {  // 老虎城店
+      "CENTURION 百夫長行李箱":{w:5,q:5}, "BYREDO 香氛":{w:7,q:6}, "DIPTYQUE 香氛":{w:23,q:23}, "精品養護組":{w:50,q:100},
+      "現金折價 $500":{w:5,q:5}, "現金折價 $800":{w:4,q:3}, "現金折價 $1,200":{w:5,q:5}, "現金折價 $2,000":{w:1,q:1} },
+    "redenv-E": {  // 新品電商
+      "CENTURION 百夫長行李箱":{w:2,q:2}, "BYREDO 香氛":{w:6,q:3}, "DIPTYQUE 香氛":{w:24,q:13}, "精品養護組":{w:50,q:50},
+      "現金折價 $500":{w:9,q:10}, "現金折價 $800":{w:5,q:5}, "現金折價 $1,200":{w:3,q:3}, "現金折價 $2,000":{w:1,q:1} }
+  };
+  function applyStorePreset(){ var ps=STORE_PRESETS[SYNC.room]; if(!ps) return false;
+    cfg.prizes.forEach(function(p){ var o=ps[p.name]; if(o){ p.weight=o.w; p.qty=o.q; } }); return true; }
   var KEY="milan_red_envelope_v1";
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY));
@@ -357,7 +371,7 @@
     SYNC.stateRef.on("value", onRemoteState, function(){ setSyncStatus("讀取失敗（檢查資料庫規則）","err"); });
     SYNC.wonRef.on("value", function(snap){ SYNC.won=snap.val()||{}; if($("mask").classList.contains("open")) refreshStat(); });
     SYNC.ready=true; setSyncStatus();
-    SYNC.stateRef.once("value").then(function(snap){ if(!snap.exists()) syncPushState(); });   // 雲端空→用本機種子
+    SYNC.stateRef.once("value").then(function(snap){ if(!snap.exists()){ applyStorePreset(); renderEnvs(); if($("mask").classList.contains("open")) renderPanel(); syncPushState(); } });   // 雲端空→用該店設定種子
   }
   var _pushT=null;
   function syncPushState(){ if(!SYNC.enabled||!SYNC.stateRef) return; clearTimeout(_pushT); _pushT=setTimeout(function(){
@@ -562,8 +576,9 @@
   $("restoreDefault").addEventListener("click", function(){
     if(!confirm("要把獎項、機率、份數、紅包數量、音效\n全部還原成官方預設嗎？\n（會覆蓋目前設定，無法復原）")) return;
     var d=clone(DEFAULT); cfg.prizes=d.prizes; cfg.sound=d.sound; cfg.count=d.count; cfg.blessings=d.blessings;
+    var store=applyStorePreset();   // 若在分店房間，套用該店機率與份數
     cfg.prizes.forEach(function(p){ p.won=0; }); resetStockCloud(); save(); renderEnvs(); renderPanel();
-    $("warn").textContent="✓ 已還原成官方預設。"+(SYNC.enabled?"（已同步到房間 "+SYNC.room+"）":""); });
+    $("warn").textContent="✓ 已還原成官方預設。"+(store?("（已套用 "+SYNC.room+" 設定）"):(SYNC.enabled?"（已同步到房間 "+SYNC.room+"）":"")); });
   window.addEventListener("resize", resize);
 
   // ===== 啟動 =====
